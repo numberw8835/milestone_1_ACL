@@ -85,14 +85,23 @@ plt.close()
 print("3. Preparing data for modeling...")
 df_model = df_interest.copy()
 
-# One-hot encoding
+# Drop non-numeric columns that aren't needed for modeling
+cols_to_drop = ['name', 'kickoff_time', 'fixture']
+for col in cols_to_drop:
+    if col in df_model.columns:
+        df_model = df_model.drop(columns=[col])
+
+# One-hot encoding for categorical columns
 categorical_cols = ['position', 'season_x', 'team_x', 'opp_team_name']
 df_encoded = pd.get_dummies(df_model, columns=categorical_cols, drop_first=True)
 
 # Features and target
-feature_cols = [col for col in df_encoded.columns if col not in ['upcoming', 'name']]
+feature_cols = [col for col in df_encoded.columns if col != 'upcoming']
 X = df_encoded[feature_cols]
 y = df_encoded['upcoming']
+
+# Ensure all features are numeric
+X = X.select_dtypes(include=[np.number])
 
 # Train-test split
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
