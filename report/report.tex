@@ -281,26 +281,34 @@ R² Score & 0.2847 & \textbf{0.2893} \\
 The Linear Regression model achieved a lower MAE, which is arguably the most interpretable metric for FPL (average error in points). The Neural Network showed a marginal improvement in RMSE and R² score.
 
 \subsection{Prediction Accuracy (Linear Regression)}
-The model's practical utility is best understood through tolerance-based accuracy metrics:
+The model's practical utility is best understood through tolerance-based accuracy metrics and detailed performance analysis.
 
-\begin{center}
-\begin{tabular}{cc}
-\toprule
-\textbf{Tolerance} & \textbf{Accuracy} \\
-\midrule
-Within $\pm1$ point & \textcolor{gucblue}{\textbf{68.76\%}} \\
-Within $\pm2$ points & \textcolor{gucblue}{\textbf{82.43\%}} \\
-Within $\pm3$ points & \textcolor{gucblue}{\textbf{90.25\%}} \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\vspace{0.3cm}
-\noindent These results indicate that the baseline model is \textbf{reasonably accurate for practical FPL decision-making}. Over 80\% of predictions fall within a 2-point margin, which is acceptable given the inherent unpredictability of football.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/lr_performance_summary.png}
+\caption{Linear Regression performance summary showing evaluation metrics (left) and prediction accuracy within different tolerance thresholds (right)}
+\label{fig:lr_performance}
+\end{figure}
 
 \begin{tcolorbox}[colback=gucblue!5, colframe=gucblue, title=Practical Implications, fonttitle=\bfseries]
-For FPL managers, knowing a player will score between 4-6 points is often sufficient for transfer decisions. The model provides this level of accuracy for the vast majority of predictions.
+For FPL managers, knowing a player will score between 4-6 points is often sufficient for transfer decisions. The model provides this level of accuracy for the vast majority of predictions, with over 80\% of predictions falling within a 2-point margin.
 \end{tcolorbox}
+
+\subsection{Error Analysis}
+Understanding the distribution and characteristics of prediction errors is crucial for assessing model reliability and identifying potential areas for improvement.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/lr_residual_analysis.png}
+\caption{Residual analysis for Linear Regression. Left: Residual scatter plot showing error distribution across predicted values. Right: Q-Q plot testing normality assumption of residuals}
+\label{fig:lr_residuals}
+\end{figure}
+
+\begin{itemize}[leftmargin=*, labelindent=0pt]
+    \item \textbf{Residual Pattern:} The residual plot shows relatively random scatter around zero, indicating the linear model captures the main patterns in the data without systematic bias.
+    \item \textbf{Normality Check:} The Q-Q plot demonstrates that residuals approximately follow a normal distribution, validating the statistical assumptions of linear regression.
+    \item \textbf{Homoscedasticity:} Error variance remains relatively constant across predicted values, suggesting the model performs consistently across the scoring range.
+\end{itemize}
 
 \begin{figure}[H]
 \centering
@@ -349,14 +357,33 @@ The pipeline was successfully demonstrated on the full dataset. An example predi
 This demonstrates the pipeline's ability to handle edge cases (low-scoring gameweeks) with reasonable accuracy.
 
 \section{Explainable AI (XAI)}
-To understand the model's decision-making process and ensure trustworthiness, both global and local explanation methods were employed.
+To understand the model's decision-making process and ensure trustworthiness, both global and local explanation methods were employed. These XAI techniques help validate model behavior and build confidence in predictions.
 
 \subsection{Global Explanation (SHAP)}
-SHAP (SHapley Additive exPlanations) was used to determine global feature importance across all predictions.
+SHAP (SHapley Additive exPlanations) was used to determine global feature importance across all predictions. SHAP values are based on game theory and provide a unified measure of feature importance that accounts for feature interactions.
+
+\begin{tcolorbox}[colback=gucblue!5, colframe=gucblue, title=SHAP Methodology, fonttitle=\bfseries]
+SHAP uses a KernelExplainer with 100 background samples to compute Shapley values for each feature, representing each feature's contribution to the prediction. Higher absolute SHAP values indicate greater feature importance.
+\end{tcolorbox}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/shap_feature_importance.png}
+\caption{SHAP global feature importance showing the mean absolute impact of each feature on model predictions}
+\label{fig:shap_importance}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/shap_summary.png}
+\caption{SHAP summary plot (beeswarm) showing feature impact distribution. Red indicates high feature values, blue indicates low values, and the x-axis shows the impact on model output}
+\label{fig:shap_summary}
+\end{figure}
 
 \begin{itemize}[leftmargin=*, labelindent=0pt]
-    \item \textbf{Finding:} Contrary to the model's raw coefficients, SHAP identified \texttt{transfers\_in}, \texttt{transfers\_balance}, and \texttt{minutes} as the most impactful features across predictions.
-    \item \textbf{Insight:} This highlights that different XAI methods can provide different perspectives on feature importance. SHAP accounts for feature interactions, while coefficients show direct linear relationships.
+    \item \textbf{Key Finding:} SHAP analysis identified \texttt{transfers\_in}, \texttt{transfers\_balance}, and \texttt{minutes} as highly impactful features, which differs from raw coefficient analysis.
+    \item \textbf{Insight:} The beeswarm plot reveals that features like \texttt{minutes} and \texttt{form} show strong positive correlations with predictions (red dots on the right side), while high transfer activity can have mixed effects depending on context.
+    \item \textbf{Important Note:} Different XAI methods provide complementary perspectives. SHAP accounts for feature interactions, while linear coefficients show direct relationships. Both are valuable for complete understanding.
 \end{itemize}
 
 \begin{tcolorbox}[colback=gucgold!10, colframe=gucgold, title=XAI Interpretation, fonttitle=\bfseries]
@@ -364,12 +391,28 @@ Transfer activity (transfers\_in, transfers\_balance) reflects crowd wisdom—pl
 \end{tcolorbox}
 
 \subsection{Local Explanation (LIME)}
-LIME (Local Interpretable Model-agnostic Explanations) was used to explain a single, specific prediction from the test set.
+LIME (Local Interpretable Model-agnostic Explanations) was used to explain individual predictions, providing instance-specific insights into the model's decision-making process.
+
+\begin{tcolorbox}[colback=gucgold!10, colframe=gucgold, title=LIME Methodology, fonttitle=\bfseries]
+LIME creates local explanations by perturbing the input data around a specific instance and training an interpretable linear model on these perturbations. This reveals which features most influenced the prediction for that particular instance.
+\end{tcolorbox}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/lime_explanation.png}
+\caption{LIME local explanation for a single prediction, showing the top 10 features and their contributions. Green bars indicate features that increase the prediction, while red bars decrease it}
+\label{fig:lime_explanation}
+\end{figure}
 
 \begin{itemize}[leftmargin=*, labelindent=0pt]
-    \item \textbf{Purpose:} LIME provides local-level explanations by approximating the model's behavior around a specific instance with an interpretable linear model.
-    \item \textbf{Application:} This fulfills the requirement of providing instance-specific explanations, allowing users to understand why the model made a particular prediction for an individual player.
+    \item \textbf{Purpose:} LIME provides instance-level transparency by showing exactly which features contributed positively or negatively to a specific prediction.
+    \item \textbf{Application:} This allows FPL managers to understand why the model predicted a particular score for a specific player in a given gameweek, building trust and enabling informed decision-making.
+    \item \textbf{Interpretation:} The horizontal bar chart shows feature weights. Positive weights (green) push the prediction higher, while negative weights (red) reduce the predicted score. The magnitude indicates strength of influence.
 \end{itemize}
+
+\begin{tcolorbox}[colback=gucblue!5, colframe=gucblue, title=SHAP vs LIME, fonttitle=\bfseries]
+\textbf{Complementary Approaches:} SHAP provides global feature importance across all predictions, while LIME explains individual predictions. Together, they offer both macro-level understanding (which features matter overall) and micro-level transparency (why this specific prediction was made).
+\end{tcolorbox}
 
 \section{Conclusion}
 This milestone successfully established a complete machine learning pipeline for predicting FPL player points, meeting all checklist requirements.

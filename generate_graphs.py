@@ -123,8 +123,100 @@ mse = mean_squared_error(y_test, y_pred)
 rmse = np.sqrt(mse)
 r2 = r2_score(y_test, y_pred)
 
+# ===== GRAPH 3A: Linear Regression Performance Metrics =====
+print("5a. Linear Regression Performance Summary")
+
+# Calculate tolerance-based accuracy
+errors_abs = np.abs(y_test - y_pred)
+within_1 = (errors_abs <= 1).sum() / len(errors_abs) * 100
+within_2 = (errors_abs <= 2).sum() / len(errors_abs) * 100
+within_3 = (errors_abs <= 3).sum() / len(errors_abs) * 100
+
+# Create performance summary visualization
+fig, ax = plt.subplots(figsize=(10, 6))
+
+# Performance metrics
+metrics_data = {
+    'MAE': mae,
+    'RMSE': rmse,
+    'R² Score': r2
+}
+
+# Accuracy within tolerances
+accuracy_data = {
+    '±1 point': within_1,
+    '±2 points': within_2,
+    '±3 points': within_3
+}
+
+# Create subplot layout
+ax1 = plt.subplot(1, 2, 1)
+bars1 = ax1.bar(metrics_data.keys(), metrics_data.values(), 
+                color=['#1f77b4', '#ff7f0e', '#2ca02c'], alpha=0.8, edgecolor='black')
+ax1.set_ylabel('Metric Value', fontsize=11)
+ax1.set_title('Linear Regression Performance Metrics', fontsize=12, fontweight='bold')
+ax1.grid(axis='y', linestyle='--', alpha=0.4)
+
+# Add value labels on bars
+for bar in bars1:
+    height = bar.get_height()
+    ax1.text(bar.get_x() + bar.get_width()/2., height,
+            f'{height:.3f}', ha='center', va='bottom', fontsize=10, fontweight='bold')
+
+# Accuracy subplot
+ax2 = plt.subplot(1, 2, 2)
+bars2 = ax2.barh(list(accuracy_data.keys()), list(accuracy_data.values()), 
+                 color=['#d62728', '#9467bd', '#8c564b'], alpha=0.8, edgecolor='black')
+ax2.set_xlabel('Accuracy (%)', fontsize=11)
+ax2.set_title('Prediction Accuracy by Tolerance', fontsize=12, fontweight='bold')
+ax2.set_xlim(0, 100)
+ax2.grid(axis='x', linestyle='--', alpha=0.4)
+
+# Add percentage labels
+for bar in bars2:
+    width = bar.get_width()
+    ax2.text(width + 1, bar.get_y() + bar.get_height()/2.,
+            f'{width:.1f}%', ha='left', va='center', fontsize=10, fontweight='bold')
+
+plt.tight_layout()
+plt.savefig('report/figures/lr_performance_summary.png', dpi=300, bbox_inches='tight')
+plt.close()
+
+# ===== GRAPH 3B: Residual Analysis =====
+print("5b. Residual Analysis Plot")
+residuals = y_test - y_pred
+
+try:
+    from scipy import stats
+    
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+    
+    # Residual scatter plot
+    axes[0].scatter(y_pred, residuals, alpha=0.4, s=15, color='coral', edgecolor='black', linewidth=0.3)
+    axes[0].axhline(y=0, color='red', linestyle='--', linewidth=2, label='Zero Error')
+    axes[0].axhline(y=mae, color='green', linestyle=':', linewidth=1.5, label=f'MAE = {mae:.2f}')
+    axes[0].axhline(y=-mae, color='green', linestyle=':', linewidth=1.5)
+    axes[0].set_xlabel('Predicted Points', fontsize=12)
+    axes[0].set_ylabel('Residuals (Actual - Predicted)', fontsize=12)
+    axes[0].set_title('Residual Plot - Linear Regression', fontsize=13, fontweight='bold')
+    axes[0].legend(fontsize=10)
+    axes[0].grid(True, linestyle='--', alpha=0.4)
+    
+    # Q-Q plot for normality check
+    stats.probplot(residuals, dist="norm", plot=axes[1])
+    axes[1].set_title('Q-Q Plot (Normality of Residuals)', fontsize=13, fontweight='bold')
+    axes[1].grid(True, linestyle='--', alpha=0.4)
+    
+    plt.tight_layout()
+    plt.savefig('report/figures/lr_residual_analysis.png', dpi=300, bbox_inches='tight')
+    plt.close()
+    print("   ✓ Residual analysis saved")
+    
+except ImportError:
+    print("   ⚠ scipy not available, skipping Q-Q plot")
+
 # ===== GRAPH 3: Prediction Accuracy Distribution =====
-print("5. Prediction Accuracy Distribution")
+print("5c. Prediction Accuracy Distribution")
 errors = np.abs(y_test - y_pred)
 
 plt.figure(figsize=(10, 6))
@@ -212,10 +304,113 @@ plt.tight_layout()
 plt.savefig('report/figures/nn_training_history.png', dpi=300, bbox_inches='tight')
 plt.close()
 
+# ===== GRAPH 6 & 7: SHAP Explainability =====
+print("9. Generating SHAP visualizations...")
+try:
+    import shap
+    
+    # Sample a background dataset for SHAP (smaller for speed)
+    X_background = X_train.sample(min(100, len(X_train)), random_state=42)
+    X_shap_test = X_test.sample(min(50, len(X_test)), random_state=42)
+    
+    # Create SHAP explainer (using KernelExplainer for model-agnostic approach)
+    explainer = shap.KernelExplainer(model.predict, X_background.values)
+    shap_values = explainer.shap_values(X_shap_test.values, nsamples=100)
+    
+    # GRAPH 6: SHAP Summary Plot (Bar) - Global Feature Importance
+    plt.figure(figsize=(10, 8))
+    shap.summary_plot(shap_values, X_shap_test, plot_type="bar", show=False)
+    plt.title("SHAP Global Feature Importance", fontsize=14, fontweight='bold')
+    plt.tight_layout()
+    plt.savefig('report/figures/shap_feature_importance.png', dpi=300, bbox_inches='tight')
+    plt.close()
+    
+    # GRAPH 7: SHAP Summary Plot (Beeswarm) - Feature Impact Distribution
+    plt.figure(figsize=(10, 8))
+    shap.summary_plot(shap_values, X_shap_test, show=False)
+    plt.title("SHAP Feature Impact Distribution", fontsize=14, fontweight='bold')
+    plt.tight_layout()
+    plt.savefig('report/figures/shap_summary.png', dpi=300, bbox_inches='tight')
+    plt.close()
+    
+    print("   ✓ SHAP visualizations saved")
+    
+except ImportError:
+    print("   ⚠ SHAP not available, skipping SHAP visualizations")
+except Exception as e:
+    print(f"   ⚠ SHAP visualization error: {str(e)[:100]}")
+
+# ===== GRAPH 8: LIME Explanation =====
+print("10. Generating LIME visualization...")
+try:
+    import lime.lime_tabular
+    from matplotlib.patches import Rectangle
+    
+    # Initialize LIME explainer
+    lime_explainer = lime.lime_tabular.LimeTabularExplainer(
+        training_data=X_train.values,
+        feature_names=X_train.columns.tolist(),
+        mode='regression',
+        random_state=42
+    )
+    
+    # Pick a random instance to explain
+    instance_idx = np.random.RandomState(42).randint(0, len(X_test))
+    instance = X_test.iloc[instance_idx].values
+    
+    # Generate explanation
+    lime_exp = lime_explainer.explain_instance(
+        data_row=instance,
+        predict_fn=model.predict,
+        num_features=10
+    )
+    
+    # Extract explanation data
+    explanation = lime_exp.as_list()
+    features_lime = [item[0] for item in explanation]
+    weights = [item[1] for item in explanation]
+    
+    # Create visualization
+    fig, ax = plt.subplots(figsize=(10, 6))
+    colors = ['green' if w > 0 else 'red' for w in weights]
+    y_pos = np.arange(len(features_lime))
+    
+    ax.barh(y_pos, weights, color=colors, alpha=0.7, edgecolor='black')
+    ax.set_yticks(y_pos)
+    ax.set_yticklabels(features_lime, fontsize=10)
+    ax.set_xlabel('Feature Weight', fontsize=12)
+    ax.set_title(f'LIME Local Explanation for Single Prediction\n(Predicted: {model.predict([instance])[0]:.2f} points)', 
+                 fontsize=14, fontweight='bold')
+    ax.axvline(x=0, color='black', linestyle='-', linewidth=0.8)
+    ax.grid(axis='x', linestyle='--', alpha=0.3)
+    
+    # Add legend
+    green_patch = Rectangle((0, 0), 1, 1, fc="green", alpha=0.7, edgecolor='black')
+    red_patch = Rectangle((0, 0), 1, 1, fc="red", alpha=0.7, edgecolor='black')
+    ax.legend([green_patch, red_patch], ['Increases prediction', 'Decreases prediction'], 
+              loc='lower right', fontsize=10)
+    
+    plt.tight_layout()
+    plt.savefig('report/figures/lime_explanation.png', dpi=300, bbox_inches='tight')
+    plt.close()
+    
+    print("   ✓ LIME visualization saved")
+    
+except ImportError:
+    print("   ⚠ LIME not available, skipping LIME visualization")
+except Exception as e:
+    print(f"   ⚠ LIME visualization error: {str(e)[:100]}")
+
 print("\nAll graphs saved successfully to report/figures/")
 print("Generated files:")
 print("  - avg_points_by_position.png")
 print("  - top5_form_evolution.png")
+print("  - feature_importance.png")
+print("  - lr_performance_summary.png")
+print("  - lr_residual_analysis.png")
 print("  - error_distribution.png")
 print("  - actual_vs_predicted.png")
 print("  - nn_training_history.png")
+print("  - shap_feature_importance.png")
+print("  - shap_summary.png")
+print("  - lime_explanation.png")
