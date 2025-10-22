@@ -1,0 +1,138 @@
+╔══════════════════════════════════════════════════════════════════╗
+║          📄 OVERLEAF UPLOAD QUICK REFERENCE CARD                 ║
+╚══════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────┐
+│ 📁 FILES TO UPLOAD                                              │
+└─────────────────────────────────────────────────────────────────┘
+
+ROOT DIRECTORY:
+  └─ report.tex                 ← Main LaTeX document
+
+FIGURES FOLDER (create in Overleaf):
+  └─ avg_points_by_position.png
+  └─ top5_form_evolution.png
+  └─ error_distribution.png
+  └─ actual_vs_predicted.png
+  └─ feature_importance.png
+
+┌─────────────────────────────────────────────────────────────────┐
+│ 🚀 UPLOAD STEPS                                                 │
+└─────────────────────────────────────────────────────────────────┘
+
+1. Go to Overleaf.com → New Project → Blank Project
+2. Delete the default "main.tex" file
+3. Upload "report.tex" (drag & drop or click Upload)
+4. Create new folder: Click "New Folder" → Name it "figures"
+5. Click on figures folder → Upload all 5 PNG files
+6. Click "Recompile" button (should auto-compile)
+7. ✅ Done! Your PDF should be ready
+
+┌─────────────────────────────────────────────────────────────────┐
+│ ⚙️  COMPILER SETTINGS                                           │
+└─────────────────────────────────────────────────────────────────┘
+
+Compiler: pdfLaTeX (default - no change needed)
+Main document: report.tex (auto-detected)
+TeX Live version: 2024 (default)
+
+┌─────────────────────────────────────────────────────────────────┐
+│ 🎨 WHAT'S INCLUDED                                              │
+└─────────────────────────────────────────────────────────────────┘
+
+✓ Professional title page with GUC colors
+✓ Abstract with project summary
+✓ Table of contents (auto-generated)
+✓ 8 main sections covering all checklist items
+✓ 5 high-quality figures (300 DPI)
+✓ 3 professional tables
+✓ Colored insight boxes throughout
+✓ Styled headers and footers
+✓ Cross-references to figures and tables
+
+┌─────────────────────────────────────────────────────────────────┐
+│ 🎨 COLOR SCHEME                                                 │
+└─────────────────────────────────────────────────────────────────┘
+
+GUC Blue:  RGB(0, 51, 102)    - Headers, titles, frames
+GUC Gold:  RGB(218, 165, 32)  - Accent boxes
+Light Gray: RGB(245, 245, 245) - Background boxes
+Dark Gray:  RGB(100, 100, 100) - Secondary text
+
+┌─────────────────────────────────────────────────────────────────┐
+│ ⚡ TROUBLESHOOTING                                              │
+└─────────────────────────────────────────────────────────────────┘
+
+Problem: Figures don't show
+Fix: Check folder is named "figures" (lowercase, no spaces)
+
+Problem: Compilation error
+Fix: Check all 5 PNG files are uploaded to figures folder
+
+Problem: Missing packages
+Fix: Not possible - all packages are standard in Overleaf
+
+Problem: Want to customize colors
+Fix: Edit lines 22-25 in report.tex (color definitions)
+
+┌─────────────────────────────────────────────────────────────────┐
+│ 📊 DOCUMENT STRUCTURE                                           │
+└─────────────────────────────────────────────────────────────────┘
+
+Page 1:    Title Page (colored boxes with GUC branding)
+Page 2:    Abstract + Table of Contents
+Page 3+:   Main Content
+  • Introduction
+  • Data Cleaning
+  • EDA (with 2 figures)
+  • Feature Engineering & Preprocessing
+  • Model Performance (with 3 figures)
+  • Inference Pipeline
+  • Explainable AI (XAI)
+  • Conclusion (with future directions)
+
+┌─────────────────────────────────────────────────────────────────┐
+│ ✨ SPECIAL FEATURES                                             │
+└─────────────────────────────────────────────────────────────────┘
+
+• Clickable table of contents (links to sections)
+• Colored boxes highlighting key insights
+• Professional table formatting with booktabs
+• High-quality figure captions
+• Research questions clearly stated
+• Validation examples in styled boxes
+• Future directions section
+
+┌─────────────────────────────────────────────────────────────────┐
+│ 📝 OPTIONAL CUSTOMIZATIONS                                      │
+└─────────────────────────────────────────────────────────────────┘
+
+Add your name:
+  → Edit line 109 (inside the instructor box)
+
+Change course name:
+  → Edit line 107 ("Applied Computing Laboratory")
+
+Add logo:
+  → Upload logo.png and add at line 95:
+     \includegraphics[width=3cm]{logo.png}
+
+Adjust colors:
+  → Edit lines 22-25 (color definitions)
+
+┌─────────────────────────────────────────────────────────────────┐
+│ ✅ FINAL CHECKLIST                                              │
+└─────────────────────────────────────────────────────────────────┘
+
+□ Uploaded report.tex to root directory
+□ Created "figures" folder
+□ Uploaded all 5 PNG files to figures folder
+□ Document compiles without errors
+□ All figures appear in the PDF
+□ Table of contents shows all sections
+□ Colors render correctly
+□ Downloaded final PDF
+
+╔══════════════════════════════════════════════════════════════════╗
+║  🎉 Your professional report is ready for submission!           ║
+╚══════════════════════════════════════════════════════════════════╝
